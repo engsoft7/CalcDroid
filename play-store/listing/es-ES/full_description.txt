@@ -1,6 +1,6 @@
 CalcDroid es una calculadora completa, ligera y sin anuncios. Todo funciona sin conexión: la app no pide ningún permiso y nunca se conecta a internet.
 
-CINCO MODOS EN UNA SOLA APP
+SIETE MODOS EN UNA SOLA APP
 
 • Básica — las cuatro operaciones, porcentajes como en el móvil (100 − 10% = 90) y memoria (MC, MR, M+, M−). El resultado aparece mientras escribes.
 
@@ -11,6 +11,10 @@ CINCO MODOS EN UNA SOLA APP
 • Matrices — suma, resta y multiplicación de matrices 2×2, 3×3 y 4×4, además de determinante, inversa, transpuesta y sistemas lineales A·x = b.
 
 • Conversor — longitud, masa, temperatura, área, volumen, velocidad, tiempo, datos, presión, energía, potencia, ángulo y consumo de combustible, además de binario, octal, decimal y hexadecimal.
+
+• Estadística — media, mediana, mínimo, máximo, suma y desviación estándar; regresión lineal y correlación para pares de valores.
+
+• Finanzas — interés compuesto con aportaciones periódicas, cuotas fijas de préstamos (sistema francés) y variación porcentual.
 
 HECHA PARA EL DÍA A DÍA
 
