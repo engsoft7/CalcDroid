@@ -114,17 +114,11 @@ configure estes secrets no repositório
 O workflow confere a impressão digital da chave antes de publicar: um AAB
 assinado com outra chave seria recusado pela Play.
 
-Sem `KEYSTORE_BASE64`, o workflow cai para o keystore **criptografado**
-(AES-256) em `.github/calcdroid-upload.jks.enc`, usando `KEYSTORE_PASSWORD`
-como senha. Como o repositório é público, prefira o secret. Para trocar o
-`.enc`, criptografe o novo `.jks` com:
-
-```bash
-openssl enc -aes-256-cbc -pbkdf2 -salt -in calcdroid-upload.jks \
-  -out .github/calcdroid-upload.jks.enc -pass pass:SUA_SENHA
-```
-
-Sem os secrets, o workflow ainda roda, mas gera um APK sem assinatura.
+O keystore **não deve ser armazenado no repositório**, nem mesmo criptografado:
+um arquivo público permite ataques offline contra a senha. O workflow aceita
+somente `KEYSTORE_BASE64` e as credenciais correspondentes em GitHub Actions
+Secrets. Sem esses secrets, o build pode gerar artefatos sem assinatura, mas
+não poderá enviar o AAB à Play Store.
 Lembre de incrementar `versionCode`/`versionName` em `app/build.gradle.kts`
 antes de criar a tag.
 
@@ -188,14 +182,15 @@ sido enviado à mão — o que já foi feito.
    Para desligar a release automática, crie a variável de repositório
    `AUTO_RELEASE` com o valor `false`.
 
-O AAB vai **direto para produção**, para todos os usuários (depois da
-revisão da Play). Para mudar o padrão, crie a variável de repositório
+Por segurança, o padrão é enviar o AAB para **teste interno** (`internal`),
+não para produção. Para mudar o padrão, crie a variável de repositório
 `PLAY_TRACK` (*Settings → Secrets and variables → Actions → Variables*) com
 `internal`, `alpha`, `beta`, `production` ou `none` (não enviar). Na execução
 manual (*Actions → Release → Run workflow*) a faixa é escolhida na hora.
 
-Com `PLAY_TRACK=internal`, a versão fica no teste interno e é promovida depois
-por *Actions → Promover versão na Play* (ou no Play Console).
+A promoção para produção deve ser uma decisão explícita, após validar a versão
+no teste interno, e pode ser feita pelo Play Console. Só configure
+`PLAY_TRACK=production` quando realmente quiser automatizar esse envio.
 
 ### Problemas comuns
 
