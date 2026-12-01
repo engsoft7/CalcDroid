@@ -26,4 +26,4 @@ FEITO PARA O DIA A DIA
 • Compatível com o leitor de tela TalkBack.
 • App pequeno, rápido e de código aberto (licença MIT).
 
-Sem cadastro, sem anúncios, sem coleta de dados. Só uma boa calculadora.
+Sem cadastro, sem anúncios, sem rastreamento. Seus cálculos ficam no dispositivo, sujeitos às configurações de backup do Android. Só uma boa calculadora.
