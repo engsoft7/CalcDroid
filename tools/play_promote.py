@@ -71,7 +71,7 @@ def promote(service, package, source, target, rollout):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--from", dest="source", choices=TRACKS, default="internal")
-    parser.add_argument("--to", dest="target", choices=TRACKS, default="production")
+    parser.add_argument("--to", dest="target", choices=TRACKS, default="beta")
     parser.add_argument("--rollout", type=float, default=None,
                         help="fração de usuários (0 < x < 1) para lançamento gradual")
     parser.add_argument("--package", default=listing.PACKAGE)
