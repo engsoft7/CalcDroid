@@ -212,6 +212,9 @@
     <string name="fin_to">Valor nuevo</string>
     <string name="fin_change">Variación</string>
     <string name="fin_difference">Diferencia</string>
+    <string name="fin_compound_note">Los aportes se añaden al final de cada período. Use una tasa y un período con el mismo intervalo.</string>
+    <string name="fin_installments_note">Pagos fijos por el sistema Price; no incluye comisiones, impuestos ni seguros.</string>
+    <string name="fin_percent_note">La variación se calcula sobre el valor anterior. No se define cuando es cero.</string>
     <string name="graph_point2">x = %1$s   f = %2$s   g = %3$s</string>
     <string name="graph_roots">Raíces de f: %1$s.</string>
     <string name="graph_range">Intervalo</string>

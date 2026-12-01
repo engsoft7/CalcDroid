@@ -214,6 +214,9 @@
     <string name="fin_to">New value</string>
     <string name="fin_change">Change</string>
     <string name="fin_difference">Difference</string>
+    <string name="fin_compound_note">Deposits are added at the end of each period. Use a rate and period with the same interval.</string>
+    <string name="fin_installments_note">Fixed Price payments; fees, taxes and insurance are not included.</string>
+    <string name="fin_percent_note">Change is measured against the old value. It is undefined when the old value is zero.</string>
     <string name="graph_point2">x = %1$s   f = %2$s   g = %3$s</string>
     <string name="graph_roots">Zeros of f: %1$s.</string>
     <string name="graph_range">Range</string>

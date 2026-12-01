@@ -212,6 +212,9 @@
     <string name="fin_to">Nouvelle valeur</string>
     <string name="fin_change">Variation</string>
     <string name="fin_difference">Différence</string>
+    <string name="fin_compound_note">Les versements sont ajoutés à la fin de chaque période. Le taux et la période doivent avoir le même intervalle.</string>
+    <string name="fin_installments_note">Mensualités fixes selon la méthode Price ; frais, taxes et assurances non inclus.</string>
+    <string name="fin_percent_note">La variation est calculée par rapport à l’ancienne valeur. Elle n’est pas définie si celle-ci est nulle.</string>
     <string name="graph_point2">x = %1$s   f = %2$s   g = %3$s</string>
     <string name="graph_roots">Zéros de f : %1$s.</string>
     <string name="graph_range">Intervalle</string>

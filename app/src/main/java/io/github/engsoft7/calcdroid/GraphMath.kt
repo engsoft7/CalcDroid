@@ -57,15 +57,19 @@ fun niceStep(span: Double, divisions: Int = 6): Double {
 
 /**
  * Zeros de [f] em [xMin]..[xMax]: procura trocas de sinal em [samples]
- * intervalos e refina por bisseção. Descarta assíntotas (como em tan e 1/x),
- * onde o sinal troca mas a função não chega perto de zero.
+ * intervalos e refina por bisseção. Também procura mínimos locais de |f| para
+ * encontrar raízes que apenas tocam o eixo (como (x - 1)²). Descarta
+ * assíntotas, onde o sinal troca mas a função não chega perto de zero.
  */
 fun findRoots(f: (Double) -> Double, xMin: Double, xMax: Double, samples: Int = 400, limit: Int = 12): List<Double> {
+    if (!xMin.isFinite() || !xMax.isFinite() || xMax <= xMin || samples <= 0 || limit <= 0) return emptyList()
     val roots = mutableListOf<Double>()
     val step = (xMax - xMin) / samples
     val tolerance = step * 1e-3
     var x0 = xMin
     var y0 = f(x0)
+    var previousX = x0
+    var previousY = y0
     for (i in 1..samples) {
         val x1 = xMin + i * step
         val y1 = f(x1)
@@ -75,10 +79,10 @@ fun findRoots(f: (Double) -> Double, xMin: Double, xMax: Double, samples: Int = 
             var a = x0
             var b = x1
             var fa = y0
-            repeat(60) {
+            for (iteration in 0 until 60) {
                 val m = (a + b) / 2
                 val fm = f(m)
-                if (!fm.isFinite()) return@repeat
+                if (!fm.isFinite()) break
                 if (sign(fm) == sign(fa)) { a = m; fa = fm } else b = m
             }
             val r = (a + b) / 2
@@ -88,6 +92,41 @@ fun findRoots(f: (Double) -> Double, xMin: Double, xMax: Double, samples: Int = 
                 abs(fr) <= minOf(abs(y0), abs(y1))
             ) roots += r
         }
+
+        // Um zero de multiplicidade par não troca de sinal. Se |f| tem um
+        // mínimo local amostrado e os dois lados têm o mesmo sinal, minimiza
+        // |f| no intervalo vizinho com seção áurea e aceita só se chegar perto
+        // de zero. Assíntotas tendem a crescer durante o refinamento.
+        if (i > 1 && previousY.isFinite() && y0.isFinite() && y1.isFinite() &&
+            y0 != 0.0 && sign(previousY) == sign(y1) &&
+            abs(y0) <= abs(previousY) && abs(y0) <= abs(y1)
+        ) {
+            var left = previousX
+            var right = x1
+            val ratio = (kotlin.math.sqrt(5.0) - 1.0) / 2.0
+            var c = right - ratio * (right - left)
+            var d = left + ratio * (right - left)
+            var fc = abs(f(c))
+            var fd = abs(f(d))
+            for (iteration in 0 until 60) {
+                if (!fc.isFinite() || !fd.isFinite()) break
+                if (fc <= fd) {
+                    right = d; d = c; fd = fc
+                    c = right - ratio * (right - left); fc = abs(f(c))
+                } else {
+                    left = c; c = d; fc = fd
+                    d = left + ratio * (right - left); fd = abs(f(d))
+                }
+                if (right - left <= tolerance) break
+            }
+            val root = (left + right) / 2
+            val value = f(root)
+            val localScale = maxOf(1.0, minOf(abs(previousY), abs(y1)))
+            if (value.isFinite() && abs(value) <= 1e-9 * localScale) roots += root
+        }
+
+        previousX = x0
+        previousY = y0
         x0 = x1
         y0 = y1
         if (roots.size >= limit) break

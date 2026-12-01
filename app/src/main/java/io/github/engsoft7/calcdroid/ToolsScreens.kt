@@ -214,6 +214,7 @@ fun FinanceScreen(colors: CalcColors, decimalSep: Char, modifier: Modifier = Mod
         }
         when (tab) {
             FIN_COMPOUND -> {
+                Text(stringResource(R.string.fin_compound_note), color = colors.secondaryText, fontSize = 13.sp)
                 LabeledField(stringResource(R.string.fin_principal), principal, { principal = it }, colors)
                 LabeledField(stringResource(R.string.fin_rate), rate, { rate = it }, colors)
                 LabeledField(stringResource(R.string.fin_periods), periods, { periods = it }, colors)
@@ -236,6 +237,7 @@ fun FinanceScreen(colors: CalcColors, decimalSep: Char, modifier: Modifier = Mod
                 }
             }
             FIN_INSTALLMENTS -> {
+                Text(stringResource(R.string.fin_installments_note), color = colors.secondaryText, fontSize = 13.sp)
                 LabeledField(stringResource(R.string.fin_loan), loan, { loan = it }, colors)
                 LabeledField(stringResource(R.string.fin_rate), loanRate, { loanRate = it }, colors)
                 LabeledField(stringResource(R.string.fin_count), count, { count = it }, colors)
@@ -255,6 +257,7 @@ fun FinanceScreen(colors: CalcColors, decimalSep: Char, modifier: Modifier = Mod
                 }
             }
             else -> {
+                Text(stringResource(R.string.fin_percent_note), color = colors.secondaryText, fontSize = 13.sp)
                 LabeledField(stringResource(R.string.fin_from), from, { from = it }, colors)
                 LabeledField(stringResource(R.string.fin_to), to, { to = it }, colors)
                 val a = parseField(from, decimalSep)
