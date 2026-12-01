@@ -1,8 +1,8 @@
 # Ficha da Play Store
 
 Os textos e as imagens da ficha ficam em [`listing/pt-BR/`](listing/pt-BR/)
-(português) e [`listing/en-US/`](listing/en-US/) (inglês, criada como tradução
-na primeira publicação) e
+(português), [`listing/en-US/`](listing/en-US/) (inglês) e
+[`listing/es-ES/`](listing/es-ES/) (espanhol) e
 são enviados para a Play pelo workflow *Ficha da Play Store* (ver README,
 seção "Ficha da loja automática"). Para mudar a ficha, edite esses arquivos.
 
