@@ -28,7 +28,7 @@ fun decodeHistory(text: String): List<HistoryEntry> =
 fun addToHistory(entries: List<HistoryEntry>, entry: HistoryEntry): List<HistoryEntry> =
     if (entries.firstOrNull() == entry) entries else (listOf(entry) + entries).take(HISTORY_LIMIT)
 
-/** O que sobrevive a fechar o app: histórico, memória e graus/radianos. */
+/** O que sobrevive a fechar o app: histórico, memória, unidade angular e tema visual. */
 class CalcPrefs(context: Context) {
     private val prefs = context.getSharedPreferences("calcdroid", Context.MODE_PRIVATE)
 
