@@ -32,7 +32,7 @@ menor ≥ 320 px, lado maior no máximo o dobro do menor, sem transparência).
 ## Demais campos do Play Console
 
 - **Categoria**: Ferramentas
-- **Tags**: calculadora, científica, gráficos, matrizes
+- **Tags**: calculadora, científica, gráficos, matrizes, estatística, finanças
 - **Política de privacidade**: `https://engsoft7.github.io/CalcDroid/privacy-policy.html`
   (requer o GitHub Pages ativado — ver README)
 - **Segurança dos dados**: declarar que o app **não coleta nem compartilha
