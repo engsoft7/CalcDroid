@@ -25,4 +25,4 @@ HECHA PARA EL DÍA A DÍA
 • Compatible con el lector de pantalla TalkBack.
 • Pequeña, rápida y de código abierto (licencia MIT).
 
-Sin registro, sin anuncios, sin recopilación de datos. Solo una buena calculadora.
+Sin registro, sin anuncios ni seguimiento. Tus cálculos permanecen en el dispositivo, sujetos a la configuración de copias de seguridad de Android. Solo una buena calculadora.
