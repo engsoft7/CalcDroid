@@ -349,6 +349,7 @@ fun BeautifulCalculatorScreen(
                     else -> R.string.theme_system
                 }
             )
+            val themeDescription = stringResource(R.string.theme_description, themeName)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.End,
@@ -360,9 +361,7 @@ fun BeautifulCalculatorScreen(
                     colors = colors,
                     small = true,
                     modifier = Modifier
-                        .semantics {
-                            contentDescription = stringResource(R.string.theme_description, themeName)
-                        }
+                        .semantics { contentDescription = themeDescription }
                         .clickable(role = Role.Button) {
                             val next = when (themeMode) {
                                 THEME_SYSTEM -> THEME_LIGHT
