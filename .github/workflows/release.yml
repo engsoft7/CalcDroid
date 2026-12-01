@@ -1,8 +1,8 @@
 name: Release
 
 # Ao criar uma tag v* (ex.: v1.0), compila o APK e o AAB de release, anexa os
-# dois na Release do GitHub e envia o AAB para a Play Store (direto para
-# produção por padrão; ver README). Também pode ser disparado manualmente (aba
+# dois na Release do GitHub e pode enviar o AAB para a Play Store (teste
+# interno por padrão; ver README). Também pode ser disparado manualmente (aba
 # Actions > Release > Run workflow) informando a tag, que é criada junto com
 # a release, e a faixa da Play.
 on:
@@ -111,6 +111,25 @@ jobs:
           keyAlias=$KEY_ALIAS
           keyPassword=$KEY_PASSWORD
           EOF
+
+      # Evita publicar primeiro uma Release com AAB sem assinatura e só depois
+      # descobrir que a execução também estava configurada para enviar à Play.
+      - name: Validar assinatura antes de publicar
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ "$PLAY_TRACK" != "none" ] && [ -n "$PLAY_SERVICE_ACCOUNT_JSON" ]; then
+            for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+              if [ -z "${!name}" ]; then
+                echo "::error::Envio para a Play configurado, mas o secret $name está ausente. Configure todos os secrets de assinatura ou selecione a faixa 'none'."
+                exit 1
+              fi
+            done
+          fi
 
       # O APK é o que se instala direto no aparelho; o AAB é o que se envia
       # no Play Console (o Google recusa APK em atualização de app novo e
