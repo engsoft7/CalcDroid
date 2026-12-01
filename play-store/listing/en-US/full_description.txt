@@ -1,6 +1,6 @@
 CalcDroid is a complete, lightweight calculator with no ads. Everything works offline: the app asks for no permissions and never goes online.
 
-FIVE MODES IN ONE APP
+SEVEN MODES IN ONE APP
 
 • Basic — the four operations, phone-style percentages (100 − 10% = 90) and memory (MC, MR, M+, M−), with the result showing as you type.
 
@@ -11,6 +11,10 @@ FIVE MODES IN ONE APP
 • Matrices — addition, subtraction and multiplication of 2×2, 3×3 and 4×4 matrices, plus determinant, inverse, transpose and solving linear systems A·x = b.
 
 • Converter — length, mass, temperature, area, volume, speed, time, data, pressure, energy, power, angle and fuel economy, plus binary, octal, decimal and hexadecimal.
+
+• Statistics — mean, median, minimum, maximum, sum and standard deviation; linear regression and correlation for paired values.
+
+• Finance — compound interest with recurring deposits, fixed loan installments (Price system) and percentage change.
 
 MADE FOR EVERYDAY USE
 
