@@ -128,6 +128,29 @@ class CalculatorInputTest {
     }
 
     @Test
+    fun colagemNormalizaSeparadoresDeMilharEDecimais() {
+        assertEquals("1234.5+2", sanitizePasted("1.234,5+2", ','))
+        assertEquals("1234.5+2", sanitizePasted("1,234.5+2", '.'))
+        assertEquals("1234567+1", sanitizePasted("1.234.567+1", ','))
+        assertEquals("12.5+2", sanitizePasted("12.5+2", ','))
+    }
+
+    @Test
+    fun colagemAceitaSimbolosDeOperacaoMasRejeitaTextoInvalido() {
+        assertEquals("5*3-2", sanitizePasted(" 5 × 3 − 2 ", ','))
+        assertEquals(null, sanitizePasted("2 + texto", ','))
+        assertEquals(null, sanitizePasted("", ','))
+        assertEquals(null, sanitizePasted("9".repeat(61), ','))
+    }
+
+    @Test
+    fun colarDepoisDoResultadoSubstituiEAntesAcrescenta() {
+        val evaluated = type("2", "+", "3", "=")
+        assertEquals("7*2", evaluated.paste("7*2").expression)
+        assertEquals("12+7", CalcState(expression = "12+").paste("7").expression)
+    }
+
+    @Test
     fun tecladoDePaisagemTemTodasAsTeclas() {
         val sci = listOf(
             listOf("sin", "cos", "tan", "√"),

@@ -316,6 +316,22 @@ class MainActivityUiTest {
     }
 
     @Test
+    fun seletorDeTemaAlteraEPersistePreferencia() {
+        val context = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        val prefs = CalcPrefs(context)
+        val before = prefs.themeMode
+        val expected = when (before) {
+            THEME_SYSTEM -> THEME_LIGHT
+            THEME_LIGHT -> THEME_DARK
+            else -> THEME_SYSTEM
+        }
+
+        rule.onNodeWithContentDescription("Theme.", substring = true).performClick()
+
+        org.junit.Assert.assertEquals(expected, prefs.themeMode)
+    }
+
+    @Test
     fun pedeAvaliacaoUmaVezDepoisDeUsoDeVerdade() {
         repeat(REVIEW_AFTER - 1) {
             rule.onNodeWithContentDescription("1").performClick()

@@ -228,4 +228,9 @@
     <string name="widget_name">Calculator</string>
     <string name="widget_desc">A small calculator on your home screen</string>
     <string name="widget_open">Open CalcDroid</string>
+    <string name="theme">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_description">Theme. Current setting: %1$s. Tap to change.</string>
 </resources>

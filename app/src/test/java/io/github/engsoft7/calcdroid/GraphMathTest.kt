@@ -51,6 +51,32 @@ class GraphMathTest {
     }
 
     @Test
+    fun zoomDoGraficoMantemPontoCentralizado() {
+        val initial = Viewport(xMin = -10.0, xMax = 10.0, yMin = -5.0, yMax = 5.0)
+        val zoomed = initial.transformed(
+            yLo = -5.0, yHi = 5.0,
+            fx = 0.5, fy = 0.5,
+            zoom = 2.0, dxFrac = 0.0, dyFrac = 0.0
+        )
+        assertEquals(-5.0, zoomed.xMin, 1e-12)
+        assertEquals(5.0, zoomed.xMax, 1e-12)
+        assertEquals(-2.5, zoomed.yMin, 1e-12)
+        assertEquals(2.5, zoomed.yMax, 1e-12)
+    }
+
+    @Test
+    fun arrastoMoveJanelaNaDirecaoEsperada() {
+        val initial = Viewport(xMin = -10.0, xMax = 10.0, yMin = -5.0, yMax = 5.0)
+        val moved = initial.transformed(
+            yLo = -5.0, yHi = 5.0,
+            fx = 0.5, fy = 0.5,
+            zoom = 1.0, dxFrac = 0.1, dyFrac = 0.0
+        )
+        assertEquals(-12.0, moved.xMin, 1e-12)
+        assertEquals(8.0, moved.xMax, 1e-12)
+    }
+
+    @Test
     fun rotulosCurtos() {
         assertEquals("108", axisLabel(108.4))
         assertEquals("0.174", axisLabel(0.17364))

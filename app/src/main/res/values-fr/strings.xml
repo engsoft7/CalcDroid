@@ -226,4 +226,9 @@
     <string name="widget_name">Calculatrice</string>
     <string name="widget_desc">Une petite calculatrice sur votre écran d\'accueil</string>
     <string name="widget_open">Ouvrir CalcDroid</string>
+    <string name="theme">Thème</string>
+    <string name="theme_system">Système</string>
+    <string name="theme_light">Clair</string>
+    <string name="theme_dark">Sombre</string>
+    <string name="theme_description">Thème. Réglage actuel : %1$s. Touchez pour modifier.</string>
 </resources>
