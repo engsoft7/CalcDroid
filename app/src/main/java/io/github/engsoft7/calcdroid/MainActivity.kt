@@ -113,7 +113,7 @@ private val BASIC_ROWS = listOf(
     listOf("1", "2", "3", "+"),
     listOf("0", ".", "=")
 )
-private val MEMORY_ROW = listOf("MC", "MR", "M+", "M-")
+internal val MEMORY_ROW = listOf("MC", "MR", "M+", "M-")
 
 // Rótulo exibido na tecla quando difere do código usado na expressão
 // (o "." vira o separador decimal do idioma, em Keypad).
