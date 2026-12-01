@@ -10,7 +10,7 @@ const val MODE_CONVERTER = "converter"
 const val MODE_STATS = "stats"
 const val MODE_FINANCE = "finance"
 
-private val MODES = listOf(
+internal val MODES = listOf(
     MODE_BASIC to R.string.mode_basic,
     MODE_SCIENTIFIC to R.string.mode_scientific,
     MODE_GRAPH to R.string.mode_graph,
@@ -21,20 +21,20 @@ private val MODES = listOf(
 )
 
 // "2nd" troca estas teclas pelas inversas.
-private val SECOND_FUNCTIONS = mapOf("sin" to "asin", "cos" to "acos", "tan" to "atan", "√" to "abs")
+internal val SECOND_FUNCTIONS = mapOf("sin" to "asin", "cos" to "acos", "tan" to "atan", "√" to "abs")
 
-private val SCIENTIFIC_ROWS = listOf(
+internal val SCIENTIFIC_ROWS = listOf(
     listOf("2nd", "sin", "cos", "tan"),
     listOf("ln", "log", "√", "^"),
     listOf("(", ")", "x²", "x⁻¹"),
     listOf("π", "e", "!", "mod")
 )
-private val GRAPH_ROWS = listOf(
+internal val GRAPH_ROWS = listOf(
     listOf("sin", "cos", "tan", "√"),
     listOf("ln", "log", "(", ")"),
     listOf("π", "e", "^", "x")
 )
-private val BASIC_ROWS = listOf(
+internal val BASIC_ROWS = listOf(
     listOf("C", "⌫", "%", "/"),
     listOf("7", "8", "9", "*"),
     listOf("4", "5", "6", "-"),
@@ -90,7 +90,7 @@ internal val KEY_DESCRIPTIONS: Map<String, Int> = mapOf(
     "±" to R.string.key_plusminus,
 )
 
-private val CalcStateSaver = listSaver<CalcState, Any>(
+internal val CalcStateSaver = listSaver<CalcState, Any>(
     save = { listOf(it.expression, it.lastExpression, it.justEvaluated, it.plotExpression, it.memory, it.plotExpression2) },
     restore = {
         CalcState(
