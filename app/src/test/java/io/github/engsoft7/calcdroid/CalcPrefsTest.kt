@@ -61,7 +61,7 @@ class CalcPrefsTest {
 
     @Test
     fun historicoCodificadoIgnoraLinhasInvalidas() {
-        val decoded = decodeHistory("2+2\\t4\\nlinha inválida\\n3*3\\t9")
+        val decoded = decodeHistory("2+2\t4\nlinha inválida\n3*3\t9")
 
         assertEquals(
             listOf(HistoryEntry("2+2", "4"), HistoryEntry("3*3", "9")),
