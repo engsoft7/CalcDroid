@@ -1,6 +1,6 @@
 CalcDroid es una calculadora completa, ligera y sin anuncios. Todo funciona sin conexión: la app no pide ningún permiso y nunca se conecta a internet.
 
-CINCO MODOS EN UNA SOLA APP
+SIETE MODOS EN UNA SOLA APP
 
 • Básica — las cuatro operaciones, porcentajes como en el móvil (100 − 10% = 90) y memoria (MC, MR, M+, M−). El resultado aparece mientras escribes.
 
@@ -12,6 +12,10 @@ CINCO MODOS EN UNA SOLA APP
 
 • Conversor — longitud, masa, temperatura, área, volumen, velocidad, tiempo, datos, presión, energía, potencia, ángulo y consumo de combustible, además de binario, octal, decimal y hexadecimal.
 
+• Estadística — media, mediana, mínimo, máximo, suma y desviación estándar; regresión lineal y correlación para pares de valores.
+
+• Finanzas — interés compuesto con aportaciones periódicas, cuotas fijas de préstamos (sistema francés) y variación porcentual.
+
 HECHA PARA EL DÍA A DÍA
 
 • Interfaz limpia con botones grandes, vibración ligera y modo oscuro automático.
@@ -21,4 +25,4 @@ HECHA PARA EL DÍA A DÍA
 • Compatible con el lector de pantalla TalkBack.
 • Pequeña, rápida y de código abierto (licencia MIT).
 
-Sin registro, sin anuncios, sin recopilación de datos. Solo una buena calculadora.
+Sin registro, sin anuncios ni seguimiento. Tus cálculos permanecen en el dispositivo, sujetos a la configuración de copias de seguridad de Android. Solo una buena calculadora.

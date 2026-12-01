@@ -20,3 +20,6 @@ local.properties
 *.keystore
 *.aab
 *.apk
+
+# Never commit encrypted signing material either
+*.jks.enc

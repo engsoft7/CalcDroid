@@ -1,8 +1,8 @@
 # Ficha da Play Store
 
 Os textos e as imagens da ficha ficam em [`listing/pt-BR/`](listing/pt-BR/)
-(português) e [`listing/en-US/`](listing/en-US/) (inglês, criada como tradução
-na primeira publicação) e
+(português), [`listing/en-US/`](listing/en-US/) (inglês) e
+[`listing/es-ES/`](listing/es-ES/) (espanhol) e
 são enviados para a Play pelo workflow *Ficha da Play Store* (ver README,
 seção "Ficha da loja automática"). Para mudar a ficha, edite esses arquivos.
 
@@ -32,12 +32,15 @@ menor ≥ 320 px, lado maior no máximo o dobro do menor, sem transparência).
 ## Demais campos do Play Console
 
 - **Categoria**: Ferramentas
-- **Tags**: calculadora, científica, gráficos, matrizes
+- **Tags**: calculadora, científica, gráficos, matrizes, estatística, finanças
 - **Política de privacidade**: `https://engsoft7.github.io/CalcDroid/privacy-policy.html`
   (requer o GitHub Pages ativado — ver README)
-- **Segurança dos dados**: declarar que o app **não coleta nem compartilha
-  nenhum dado** e não usa serviços de terceiros (é a verdade: sem permissões
-  e sem internet).
+- **Segurança dos dados**: responder conforme o formulário vigente da Play.
+  O app salva histórico (até 50 cálculos), memória e preferência de ângulo no
+  armazenamento privado; o backup do Android pode incluir esses dados conforme
+  as configurações do usuário. Não há conta, anúncios, telemetria ou envio
+  próprio desses dados. Avalie os critérios oficiais de backup/transferência
+  antes de declarar categorias como não coletadas ou não compartilhadas.
 - **Classificação de conteúdo (IARC)**: questionário de utilitário, sem
   conteúdo sensível — resulta em classificação livre.
 - **Público-alvo**: 13+ (evita as exigências extras da política de famílias).

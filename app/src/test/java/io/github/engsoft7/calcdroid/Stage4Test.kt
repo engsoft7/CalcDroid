@@ -69,6 +69,8 @@ class Stage4Test {
         assertEquals(3.0, stats(listOf(3.0, 1.0, 5.0))!!.median, 0.0)
         assertTrue(stats(listOf(1.0))!!.stdDevSample.isNaN())
         assertNull(stats(emptyList()))
+        assertNull(stats(listOf(1.0, Double.NaN)))
+        assertNull(stats(listOf(Double.MAX_VALUE, Double.MAX_VALUE)))
     }
 
     @Test
@@ -78,6 +80,7 @@ class Stage4Test {
         assertEquals(2.0, r.slope, 1e-12)
         assertEquals(1.0, r.r, 1e-12)
         assertNull(linearRegression(listOf(1.0, 1.0), listOf(2.0, 3.0)))
+        assertNull(linearRegression(listOf(1.0, Double.POSITIVE_INFINITY), listOf(2.0, 3.0)))
         assertNull(linearRegression(listOf(1.0, 2.0), listOf(2.0)))
     }
 
@@ -87,6 +90,9 @@ class Stage4Test {
         // Aportes de 100 por 12 meses a 1%: 1268,25
         assertEquals(1268.2503013, Finance.compound(0.0, 1.0, 12.0, 100.0), 1e-6)
         assertEquals(1500.0, Finance.compound(300.0, 0.0, 12.0, 100.0), 0.0)
+        assertTrue(Finance.compound(100.0, -100.0, 2.0).isNaN())
+        assertTrue(Finance.compound(100.0, 5.0, -1.0).isNaN())
+        assertTrue(Finance.compound(Double.POSITIVE_INFINITY, 5.0, 2.0).isNaN())
     }
 
     @Test
@@ -94,6 +100,8 @@ class Stage4Test {
         // 10.000 em 12x a 2% ao mês: 945,60
         assertEquals(945.5960, Finance.installment(10000.0, 2.0, 12), 1e-4)
         assertEquals(250.0, Finance.installment(1000.0, 0.0, 4), 0.0)
+        assertTrue(Finance.installment(1000.0, -100.0, 4).isNaN())
+        assertTrue(Finance.installment(1000.0, 2.0, 0).isNaN())
     }
 
     @Test
@@ -101,5 +109,6 @@ class Stage4Test {
         assertEquals(25.0, Finance.percentChange(80.0, 100.0), 1e-12)
         assertEquals(-20.0, Finance.percentChange(100.0, 80.0), 1e-12)
         assertTrue(Finance.percentChange(0.0, 5.0).isNaN())
+        assertTrue(Finance.percentChange(Double.NaN, 5.0).isNaN())
     }
 }

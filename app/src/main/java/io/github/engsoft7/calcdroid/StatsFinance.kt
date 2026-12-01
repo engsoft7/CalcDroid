@@ -30,21 +30,33 @@ data class Stats(
 )
 
 fun stats(values: List<Double>): Stats? {
-    if (values.isEmpty()) return null
+    if (values.isEmpty() || values.any { !it.isFinite() }) return null
     val n = values.size
     val sorted = values.sorted()
-    val mean = values.sum() / n
-    val median = if (n % 2 == 1) sorted[n / 2] else (sorted[n / 2 - 1] + sorted[n / 2]) / 2
-    val squares = values.sumOf { (it - mean) * (it - mean) }
+    val sum = values.sum()
+    if (!sum.isFinite()) return null
+
+    // Welford reduz o cancelamento numérico em dados com valores muito próximos
+    // e evita subtrair médias grandes para calcular a variância.
+    var mean = 0.0
+    var m2 = 0.0
+    values.forEachIndexed { index, value ->
+        val delta = value - mean
+        mean += delta / (index + 1)
+        m2 += delta * (value - mean)
+    }
+    if (!mean.isFinite() || !m2.isFinite()) return null
+    val median = if (n % 2 == 1) sorted[n / 2]
+        else sorted[n / 2 - 1] / 2.0 + sorted[n / 2] / 2.0
     return Stats(
         count = n,
-        sum = values.sum(),
+        sum = sum,
         mean = mean,
         median = median,
         min = sorted.first(),
         max = sorted.last(),
-        stdDevPopulation = sqrt(squares / n),
-        stdDevSample = if (n > 1) sqrt(squares / (n - 1)) else Double.NaN,
+        stdDevPopulation = sqrt((m2 / n).coerceAtLeast(0.0)),
+        stdDevSample = if (n > 1) sqrt((m2 / (n - 1)).coerceAtLeast(0.0)) else Double.NaN,
     )
 }
 
@@ -52,7 +64,7 @@ fun stats(values: List<Double>): Stats? {
 data class Regression(val intercept: Double, val slope: Double, val r: Double)
 
 fun linearRegression(xs: List<Double>, ys: List<Double>): Regression? {
-    if (xs.size != ys.size || xs.size < 2) return null
+    if (xs.size != ys.size || xs.size < 2 || xs.any { !it.isFinite() } || ys.any { !it.isFinite() }) return null
     val n = xs.size
     val mx = xs.sum() / n
     val my = ys.sum() / n
@@ -66,10 +78,12 @@ fun linearRegression(xs: List<Double>, ys: List<Double>): Regression? {
         syy += dy * dy
         sxy += dx * dy
     }
-    if (sxx == 0.0) return null
+    if (!sxx.isFinite() || !syy.isFinite() || !sxy.isFinite() || sxx <= 0.0) return null
     val slope = sxy / sxx
-    val r = if (syy == 0.0) Double.NaN else sxy / sqrt(sxx * syy)
-    return Regression(my - slope * mx, slope, r)
+    val r = if (syy == 0.0) Double.NaN else (sxy / sqrt(sxx)) / sqrt(syy)
+    val intercept = my - slope * mx
+    if (!slope.isFinite() || !intercept.isFinite() || (!r.isNaN() && !r.isFinite())) return null
+    return Regression(intercept, slope, r)
 }
 
 object Finance {
@@ -78,21 +92,37 @@ object Finance {
      * períodos, com [deposit] depositado ao fim de cada período.
      */
     fun compound(principal: Double, ratePercent: Double, periods: Double, deposit: Double = 0.0): Double {
-        val i = ratePercent / 100
-        if (i == 0.0) return principal + deposit * periods
-        val growth = (1 + i).pow(periods)
-        return principal * growth + deposit * (growth - 1) / i
+        if (!principal.isFinite() || !ratePercent.isFinite() || !periods.isFinite() ||
+            !deposit.isFinite() || periods < 0.0 || ratePercent <= -100.0
+        ) return Double.NaN
+        val i = ratePercent / 100.0
+        val result = if (i == 0.0) {
+            principal + deposit * periods
+        } else {
+            val growth = (1.0 + i).pow(periods)
+            if (!growth.isFinite()) return Double.NaN
+            principal * growth + deposit * (growth - 1.0) / i
+        }
+        return result.takeIf { it.isFinite() } ?: Double.NaN
     }
 
     /** Parcela fixa (tabela Price) de um financiamento de [amount] em [installments] vezes. */
     fun installment(amount: Double, ratePercent: Double, installments: Int): Double {
-        if (installments <= 0) return Double.NaN
-        val i = ratePercent / 100
-        if (i == 0.0) return amount / installments
-        return amount * i / (1 - (1 + i).pow(-installments))
+        if (!amount.isFinite() || !ratePercent.isFinite() || installments <= 0 || ratePercent <= -100.0) {
+            return Double.NaN
+        }
+        val i = ratePercent / 100.0
+        val result = if (i == 0.0) {
+            amount / installments
+        } else {
+            val discount = (1.0 + i).pow(-installments)
+            amount * i / (1.0 - discount)
+        }
+        return result.takeIf { it.isFinite() } ?: Double.NaN
     }
 
     /** Variação percentual de [from] para [to]; NaN se [from] for zero. */
     fun percentChange(from: Double, to: Double): Double =
-        if (from == 0.0) Double.NaN else (to - from) / kotlin.math.abs(from) * 100
+        if (!from.isFinite() || !to.isFinite() || from == 0.0) Double.NaN
+        else ((to - from) / kotlin.math.abs(from) * 100).takeIf { it.isFinite() } ?: Double.NaN
 }

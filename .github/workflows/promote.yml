@@ -16,7 +16,7 @@ on:
         description: "Faixa de destino"
         type: choice
         options: [production, beta, alpha]
-        default: production
+        default: beta
       porcentagem:
         description: "Porcentagem de usuários (1-99 para lançamento gradual; 100 = todos)"
         default: "100"
