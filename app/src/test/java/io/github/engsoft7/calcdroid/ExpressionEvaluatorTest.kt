@@ -101,7 +101,6 @@ class ExpressionEvaluatorTest {
         assert(eval("log(-10)").isNaN())
         assertEquals(1.0, eval("sin(90)"), 1e-12)
         assertEquals(1.0, ExpressionEvaluator.evaluate("sin(π/2)", degrees = false), 1e-12)
-        assertEquals(170.0.let { factorial(it) }, factorial(170.0), 0.0)
         assert(factorial(170.0).isFinite())
         assertEquals(Double.POSITIVE_INFINITY, eval("10^400"), 0.0)
         assertEquals("Erro", formatNumber(eval("1/0")))
