@@ -73,9 +73,14 @@ O AAB assinado fica em `app/build/outputs/bundle/release/app-release.aab`.
    em [`docs/privacy-policy.html`](docs/privacy-policy.html); para publicá-la,
    ative o GitHub Pages em *Settings → Pages → Deploy from a branch*,
    escolhendo o branch `master` e a pasta `/docs`.
-5. Preencha *Segurança dos dados* declarando que o app não coleta nem
-   compartilha nenhum dado (não pede permissões e não acessa a internet) e
-   responda o questionário de classificação de conteúdo.
+5. Preencha *Segurança dos dados* conforme o comportamento real do app e as
+   definições atuais do formulário da Play. O CalcDroid mantém histórico (até
+   50 cálculos), memória e preferência de ângulo no armazenamento privado do
+   dispositivo; o backup do Android pode incluir esses dados conforme as
+   configurações do usuário. O app não tem conta, anúncios, telemetria nem
+   transmissão própria desses dados. Não conclua que "não coleta" apenas por
+   não haver permissões ou acesso direto à internet: considere também os
+   critérios oficiais de backup e transferência de dados da Play.
 6. A cada nova versão, incremente `versionCode` (e ajuste `versionName`) em
    `app/build.gradle.kts` antes de gerar o AAB.
 
