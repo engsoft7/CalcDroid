@@ -70,6 +70,16 @@ class CalcPrefsTest {
     }
 
     @Test
+    fun temaPersisteEValorInvalidoVoltaAoSistema() {
+        prefs.themeMode = THEME_DARK
+        assertEquals(THEME_DARK, CalcPrefs(context).themeMode)
+
+        context.getSharedPreferences("calcdroid", Context.MODE_PRIVATE)
+            .edit().putString("theme_mode", "unknown").commit()
+        assertEquals(THEME_SYSTEM, CalcPrefs(context).themeMode)
+    }
+
+    @Test
     fun pedidoDeAvaliacaoAconteceUmaUnicaVez() {
         repeat(REVIEW_AFTER - 1) {
             assertFalse(prefs.countCalculationAndCheckReview())
