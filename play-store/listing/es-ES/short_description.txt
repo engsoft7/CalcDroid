@@ -1,1 +1,1 @@
-Calculadora científica con gráficas, matrices y conversor. Gratis y sin red.
+Calculadora con gráficas, matrices, estadística y finanzas. Gratis y sin conexión.
