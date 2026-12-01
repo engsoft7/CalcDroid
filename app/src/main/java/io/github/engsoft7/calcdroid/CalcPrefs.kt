@@ -44,6 +44,16 @@ class CalcPrefs(context: Context) {
         get() = prefs.getBoolean("degrees", true)
         set(value) = prefs.edit().putBoolean("degrees", value).apply()
 
+    /** Tema visual: system, light ou dark. */
+    var themeMode: String
+        get() = prefs.getString("theme_mode", THEME_SYSTEM)?.takeIf {
+            it == THEME_SYSTEM || it == THEME_LIGHT || it == THEME_DARK
+        } ?: THEME_SYSTEM
+        set(value) = prefs.edit().putString(
+            "theme_mode",
+            value.takeIf { it == THEME_SYSTEM || it == THEME_LIGHT || it == THEME_DARK } ?: THEME_SYSTEM
+        ).apply()
+
     /**
      * Conta as contas feitas e diz quando pedir a avaliação na Play: uma
      * única vez, depois de [REVIEW_AFTER] resultados (uso de verdade, não
@@ -61,3 +71,7 @@ class CalcPrefs(context: Context) {
 const val REVIEW_AFTER = 25
 
 fun shouldAskReview(calculations: Int): Boolean = calculations >= REVIEW_AFTER
+
+const val THEME_SYSTEM = "system"
+const val THEME_LIGHT = "light"
+const val THEME_DARK = "dark"
