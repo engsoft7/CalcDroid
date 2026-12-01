@@ -18,12 +18,12 @@ on:
         description: "Faixa da Play Store para o AAB (none = não enviar)"
         type: choice
         options:
-          - production
           - internal
+          - production
           - alpha
           - beta
           - none
-        default: production
+        default: internal
 
 permissions:
   contents: write
@@ -41,7 +41,7 @@ jobs:
       # Faixa da Play: a escolhida na execução manual; num push de tag, a
       # variável de repositório PLAY_TRACK (Settings > Secrets and variables >
       # Actions > Variables), ou "production" se ela não existir.
-      PLAY_TRACK: ${{ github.event.inputs.play_track || vars.PLAY_TRACK || 'production' }}
+      PLAY_TRACK: ${{ github.event.inputs.play_track || vars.PLAY_TRACK || 'internal' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -76,12 +76,9 @@ jobs:
       #   KEY_ALIAS         - alias da chave
       #   KEY_PASSWORD      - senha da chave
       #
-      # Preferimos KEYSTORE_BASE64 porque este repositório é público: o
-      # arquivo .github/calcdroid-upload.jks.enc pode ser baixado por
-      # qualquer um, e só a senha do AES o protege contra quebra offline.
-      # Com a chave num secret, nada dela fica exposto. O caminho do .enc
-      # segue funcionando para não quebrar quem ainda o usa.
-      # Sem nenhum dos dois, o build sai sem assinatura (útil para CI).
+      # O keystore deve existir somente em GitHub Actions Secrets.
+      # Não há fallback para arquivos criptografados versionados no repositório.
+      # Sem os secrets, o build sai sem assinatura e não pode ser enviado à Play.
       - name: Restaurar keystore de assinatura
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -96,13 +93,8 @@ jobs:
               exit 1
             fi
           elif [ -n "$KEYSTORE_PASSWORD" ]; then
-            echo "KEYSTORE_BASE64 ausente; caindo para o keystore criptografado no repositorio."
-            if ! openssl enc -d -aes-256-cbc -pbkdf2 \
-                -in .github/calcdroid-upload.jks.enc -out calcdroid-upload.jks \
-                -pass env:KEYSTORE_PASSWORD; then
-              echo "::error::Falha ao descriptografar o keystore. A senha precisa ser a mesma usada para criptografar o .enc — trocar o secret nao troca o arquivo. Prefira definir KEYSTORE_BASE64."
-              exit 1
-            fi
+            echo "::error::KEYSTORE_BASE64 está ausente. Configure o keystore exclusivamente em GitHub Actions Secrets."
+            exit 1
           else
             echo "::warning::Secrets do keystore ausentes; o APK sairá sem assinatura."
             exit 0
