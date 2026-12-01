@@ -10,6 +10,8 @@
     <string name="degrees_desc">Ângulos em graus. Tocar muda para radianos</string>
     <string name="radians_desc">Ângulos em radianos. Tocar muda para graus</string>
     <string name="history">Histórico</string>
+    <string name="share">Compartilhar</string>
+    <string name="share_history_title">Compartilhar histórico de cálculos</string>
     <string name="clear">Limpar</string>
     <string name="history_empty">As contas feitas aparecem aqui.</string>
     <string name="error">Erro</string>
