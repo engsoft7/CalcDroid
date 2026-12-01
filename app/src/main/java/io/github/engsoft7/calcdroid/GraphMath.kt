@@ -84,7 +84,6 @@ fun findRoots(f: (Double) -> Double, xMin: Double, xMax: Double, samples: Int = 
                 val fm = f(m)
                 if (!fm.isFinite()) break
                 if (sign(fm) == sign(fa)) { a = m; fa = fm } else b = m
-                if (b - a <= tolerance) break
             }
             val r = (a + b) / 2
             val fr = f(r)
