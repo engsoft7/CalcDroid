@@ -57,4 +57,17 @@ class GraphMathTest {
         assertEquals("-2.5", axisLabel(-2.5))
         assertEquals("1.23E+7", axisLabel(12345678.0))
     }
+
+    @Test
+    fun encontraRaizQueApenasTocaOEixo() {
+        val roots = findRoots({ (it - 0.12345) * (it - 0.12345) }, -1.0, 1.0)
+        assertEquals(1, roots.size)
+        assertEquals(0.12345, roots.single(), 1e-4)
+    }
+
+    @Test
+    fun ignoraParametrosInvalidosNaBuscaDeRaizes() {
+        assertTrue(findRoots({ it }, 1.0, -1.0).isEmpty())
+        assertTrue(findRoots({ it }, -1.0, 1.0, samples = 0).isEmpty())
+    }
 }

@@ -1,5 +1,3 @@
-• Widget calculatrice pour l'écran d'accueil.
-• Raccourci dans les réglages rapides pour ouvrir l'app.
-• Graphique à deux fonctions, avec zéros, intersections et intervalle de x.
-• Nouveau mode Statistiques : moyenne, médiane, écart type et régression.
-• Nouveau mode Finance : intérêts composés, mensualités et variation %.
+• Le graphique détecte les racines qui touchent l’axe sans le croiser.
+• Les outils financiers expliquent les hypothèses de chaque calcul.
+• Les composants de la calculatrice sont réorganisés pour faciliter les évolutions.

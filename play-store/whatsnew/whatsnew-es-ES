@@ -1,5 +1,3 @@
-• Widget de calculadora para la pantalla de inicio.
-• Acceso en los ajustes rápidos para abrir la app.
-• Gráfica con dos funciones, raíces, cruces e intervalo de x.
-• Nuevo modo Estadística: media, mediana, desviación típica y regresión.
-• Nuevo modo Financiera: interés compuesto, cuotas y variación %.
+• La gráfica detecta raíces que tocan el eje sin cruzarlo.
+• Las herramientas financieras explican las premisas de cada cálculo.
+• Componentes de la calculadora reorganizados para facilitar mejoras.

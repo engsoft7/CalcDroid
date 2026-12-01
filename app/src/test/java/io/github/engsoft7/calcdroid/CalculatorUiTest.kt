@@ -236,6 +236,7 @@ class CalculatorUiTest {
         rule.onNodeWithContentDescription("Interest rate (% per period)").performTextInput("1")
         rule.onNodeWithContentDescription("Periods").performTextInput("10")
         rule.onNodeWithText("1,104.62").performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText("Deposits are added at the end of each period. Use a rate and period with the same interval.").performScrollTo().assertIsDisplayed()
     }
 
     @Test
