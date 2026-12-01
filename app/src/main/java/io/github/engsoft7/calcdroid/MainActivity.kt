@@ -268,6 +268,7 @@ fun BeautifulCalculatorScreen(
     var showHistory by rememberSaveable { mutableStateOf(false) }
     var history by remember { mutableStateOf(prefs?.history ?: emptyList()) }
     var showReviewDialog by rememberSaveable { mutableStateOf(false) }
+    val shareHistoryTitle = stringResource(R.string.share_history_title)
     // No gráfico: o teclado edita a g(x) em vez da f(x).
     var editingG by rememberSaveable { mutableStateOf(false) }
 
@@ -424,6 +425,16 @@ fun BeautifulCalculatorScreen(
                             history = emptyList()
                             prefs?.history = emptyList()
                         },
+                        onShareHistory = {
+                            val text = history.joinToString("\n") { entry ->
+                                "${prettyExpression(entry.expression, decimalSep)} = ${prettyNumber(entry.result, decimalSep)}"
+                            }
+                            val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                                type = "text/plain"
+                                putExtra(Intent.EXTRA_TEXT, text)
+                            }
+                            context.startActivity(Intent.createChooser(sendIntent, shareHistoryTitle))
+                        },
                         modifier = contentModifier
                     )
                 }
@@ -508,6 +519,7 @@ private fun CalculatorArea(
     onPaste: (String) -> Unit,
     onPickHistory: (HistoryEntry) -> Unit,
     onClearHistory: () -> Unit,
+    onShareHistory: () -> Unit,
     modifier: Modifier = Modifier,
     editingG: Boolean = false,
 ) {
@@ -523,7 +535,7 @@ private fun CalculatorArea(
         if (showHistory && mode != MODE_GRAPH) {
             // O histórico ocupa a área toda (visor e teclado): no lugar só do
             // visor cabia uma conta. Tocar numa conta a traz de volta.
-            HistoryPanel(history, colors, decimalSep, onPickHistory, onClearHistory, Modifier.fillMaxSize())
+            HistoryPanel(history, colors, decimalSep, onPickHistory, onClearHistory, onShareHistory, Modifier.fillMaxSize())
         } else if (maxWidth > maxHeight) {
             // Paisagem (ou janela larga e baixa): visor/gráfico à esquerda e
             // teclado à direita. Empilhados, as linhas do modo científico não

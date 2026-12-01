@@ -10,6 +10,8 @@
     <string name="degrees_desc">Angles en degrés. Touchez pour passer en radians</string>
     <string name="radians_desc">Angles en radians. Touchez pour passer en degrés</string>
     <string name="history">Historique</string>
+    <string name="share">Partager</string>
+    <string name="share_history_title">Partager l’historique des calculs</string>
     <string name="clear">Effacer</string>
     <string name="history_empty">Vos calculs apparaîtront ici.</string>
     <string name="error">Erreur</string>

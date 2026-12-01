@@ -1,3 +1,2 @@
-• Graphs now detect roots that touch the axis without crossing it.
-• Finance tools explain the assumptions behind each calculation.
-• Calculator UI components reorganized for easier future improvements.
+• Share your calculation history with other apps.
+• Graphs detect tangent roots, and finance tools explain calculation assumptions.

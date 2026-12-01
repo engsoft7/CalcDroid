@@ -321,6 +321,7 @@ internal fun HistoryPanel(
     decimalSep: Char,
     onPick: (HistoryEntry) -> Unit,
     onClear: () -> Unit,
+    onShare: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -339,6 +340,15 @@ internal fun HistoryPanel(
                 color = colors.text
             )
             if (entries.isNotEmpty()) {
+                Text(
+                    text = stringResource(R.string.share),
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable(role = Role.Button, onClick = onShare)
+                        .padding(horizontal = 10.dp, vertical = 6.dp),
+                    fontSize = 14.sp,
+                    color = colors.accent
+                )
                 Text(
                     text = stringResource(R.string.clear),
                     modifier = Modifier
