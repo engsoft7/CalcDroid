@@ -36,8 +36,8 @@ fun stats(values: List<Double>): Stats? {
     val sum = values.sum()
     if (!sum.isFinite()) return null
 
-    // Welford avoids the catastrophic cancellation of sum((x - mean)^2)
-    // and is much more stable for values with a large common offset.
+    // Welford reduz o cancelamento numérico em dados com valores muito próximos
+    // e evita subtrair médias grandes para calcular a variância.
     var mean = 0.0
     var m2 = 0.0
     values.forEachIndexed { index, value ->
@@ -78,7 +78,6 @@ fun linearRegression(xs: List<Double>, ys: List<Double>): Regression? {
         syy += dy * dy
         sxy += dx * dy
     }
-    if (sxx == 0.0) return null
     if (!sxx.isFinite() || !syy.isFinite() || !sxy.isFinite() || sxx <= 0.0) return null
     val slope = sxy / sxx
     val r = if (syy == 0.0) Double.NaN else (sxy / sqrt(sxx)) / sqrt(syy)
