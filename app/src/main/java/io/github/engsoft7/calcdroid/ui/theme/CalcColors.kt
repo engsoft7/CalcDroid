@@ -66,4 +66,11 @@ val DarkCalcColors = CalcColors(
 )
 
 @Composable
-fun calcColors(): CalcColors = if (isSystemInDarkTheme()) DarkCalcColors else LightCalcColors
+fun calcColors(themeMode: String = "system"): CalcColors {
+    val dark = when (themeMode) {
+        "light" -> false
+        "dark" -> true
+        else -> isSystemInDarkTheme()
+    }
+    return if (dark) DarkCalcColors else LightCalcColors
+}
