@@ -25,4 +25,4 @@ MADE FOR EVERYDAY USE
 • Screen reader (TalkBack) support.
 • Small, fast and open source (MIT license).
 
-No sign-up, no ads, no data collection. Just a good calculator.
+No sign-up, no ads, no tracking. Your calculations stay on your device, subject to Android backup settings. Just a good calculator.
