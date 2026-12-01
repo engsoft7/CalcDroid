@@ -230,11 +230,17 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val prefs = CalcPrefs(applicationContext)
         setContent {
-            CalcDroidTheme {
+            var themeMode by rememberSaveable { mutableStateOf(prefs.themeMode) }
+            CalcDroidTheme(themeMode = themeMode) {
                 var mode by rememberSaveable { mutableStateOf(MODE_BASIC) }
                 BeautifulCalculatorScreen(
                     mode = mode,
                     onModeChange = { mode = it },
+                    themeMode = themeMode,
+                    onThemeModeChange = {
+                        themeMode = it
+                        prefs.themeMode = it
+                    },
                     prefs = prefs
                 )
             }
@@ -246,9 +252,11 @@ class MainActivity : ComponentActivity() {
 fun BeautifulCalculatorScreen(
     mode: String = MODE_BASIC,
     onModeChange: (String) -> Unit = {},
+    themeMode: String = THEME_SYSTEM,
+    onThemeModeChange: (String) -> Unit = {},
     prefs: CalcPrefs? = null
 ) {
-    val colors = calcColors()
+    val colors = calcColors(themeMode)
     val haptic = LocalHapticFeedback.current
     val context = LocalContext.current
     val locale = LocalConfiguration.current.locales[0]
@@ -331,6 +339,39 @@ fun BeautifulCalculatorScreen(
                         )
                     )
                 }
+            }
+
+            // Tema pode ser alterado em qualquer modo e é salvo nas preferências.
+            val themeName = stringResource(
+                when (themeMode) {
+                    THEME_LIGHT -> R.string.theme_light
+                    THEME_DARK -> R.string.theme_dark
+                    else -> R.string.theme_system
+                }
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Chip(
+                    label = stringResource(R.string.theme) + ": " + themeName,
+                    selected = false,
+                    colors = colors,
+                    small = true,
+                    modifier = Modifier
+                        .semantics {
+                            contentDescription = stringResource(R.string.theme_description, themeName)
+                        }
+                        .clickable(role = Role.Button) {
+                            val next = when (themeMode) {
+                                THEME_SYSTEM -> THEME_LIGHT
+                                THEME_LIGHT -> THEME_DARK
+                                else -> THEME_SYSTEM
+                            }
+                            onThemeModeChange(next)
+                        }
+                )
             }
 
             // Opções do modo, numa linha própria: na linha de modos, que rola de
