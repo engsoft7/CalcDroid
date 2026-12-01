@@ -35,9 +35,12 @@ menor ≥ 320 px, lado maior no máximo o dobro do menor, sem transparência).
 - **Tags**: calculadora, científica, gráficos, matrizes, estatística, finanças
 - **Política de privacidade**: `https://engsoft7.github.io/CalcDroid/privacy-policy.html`
   (requer o GitHub Pages ativado — ver README)
-- **Segurança dos dados**: declarar que o app **não coleta nem compartilha
-  nenhum dado** e não usa serviços de terceiros (é a verdade: sem permissões
-  e sem internet).
+- **Segurança dos dados**: responder conforme o formulário vigente da Play.
+  O app salva histórico (até 50 cálculos), memória e preferência de ângulo no
+  armazenamento privado; o backup do Android pode incluir esses dados conforme
+  as configurações do usuário. Não há conta, anúncios, telemetria ou envio
+  próprio desses dados. Avalie os critérios oficiais de backup/transferência
+  antes de declarar categorias como não coletadas ou não compartilhadas.
 - **Classificação de conteúdo (IARC)**: questionário de utilitário, sem
   conteúdo sensível — resulta em classificação livre.
 - **Público-alvo**: 13+ (evita as exigências extras da política de famílias).
