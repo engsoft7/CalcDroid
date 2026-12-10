@@ -186,11 +186,16 @@ private fun CalcState.appendLimited(text: String): CalcState =
     if (expression.length + text.length <= MAX_LENGTH) copy(expression = expression + text) else this
 
 /**
- * Troca a notação interna pela do visor: × e ÷, o separador decimal do idioma e
- * os nomes das funções inversas.
+ * Troca a notação interna pela do visor: × e ÷, os separadores decimal e de
+ * milhar do idioma (1234567.5 vira 1.234.567,5 em português) e os nomes das
+ * funções inversas.
  */
-fun prettyExpression(expression: String, decimalSep: Char = ','): String =
-    expression
+fun prettyExpression(
+    expression: String,
+    decimalSep: Char = ',',
+    groupSep: Char = groupingSeparatorFor(decimalSep),
+): String =
+    groupThousands(expression)
         .replace("asin(", "sin⁻¹(")
         .replace("acos(", "cos⁻¹(")
         .replace("atan(", "tan⁻¹(")
@@ -200,6 +205,38 @@ fun prettyExpression(expression: String, decimalSep: Char = ','): String =
         .replace('*', '×')
         .replace('/', '÷')
         .replace('.', decimalSep)
+        .replace(GROUP_MARK, groupSep)
+
+// Marca provisória do separador de milhar: ele só vira '.' ou ',' depois que
+// o ponto decimal interno já foi trocado pelo do idioma.
+private const val GROUP_MARK = '\u0000'
+private val DIGIT_RUN = Regex("\\d{4,}")
+
+/**
+ * Separa os milhares da parte inteira de cada número (12345 → 12 345, com a
+ * marca provisória). Casas decimais e o expoente de 1.5E+1234 ficam como estão.
+ */
+internal fun groupThousands(expression: String): String =
+    DIGIT_RUN.replace(expression) { match ->
+        val start = match.range.first
+        val before = expression.getOrNull(start - 1)
+        val isDecimals = before == '.'
+        val isExponent = before == 'E' ||
+            ((before == '+' || before == '-') && expression.getOrNull(start - 2) == 'E')
+        if (isDecimals || isExponent) match.value
+        else match.value.reversed().chunked(3).joinToString(GROUP_MARK.toString()).reversed()
+    }
+
+/**
+ * Separador de milhar do idioma do aparelho, se ele usa o mesmo separador
+ * decimal do visor (no francês é um espaço fino); senão, o oposto do decimal.
+ */
+fun groupingSeparatorFor(decimalSep: Char): Char {
+    val symbols = java.text.DecimalFormatSymbols.getInstance()
+    return if (symbols.decimalSeparator == decimalSep && symbols.groupingSeparator != decimalSep) {
+        symbols.groupingSeparator
+    } else if (decimalSep == ',') '.' else ','
+}
 
 // ---- Resultado ao vivo ----
 

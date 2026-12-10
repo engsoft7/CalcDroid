@@ -427,7 +427,7 @@ fun BeautifulCalculatorScreen(
                         },
                         onShareHistory = {
                             val text = history.joinToString("\n") { entry ->
-                                "${prettyExpression(entry.expression, decimalSep)} = ${prettyNumber(entry.result, decimalSep)}"
+                                "${prettyExpression(entry.expression, decimalSep)} = ${prettyExpression(entry.result, decimalSep)}"
                             }
                             val sendIntent = Intent(Intent.ACTION_SEND).apply {
                                 type = "text/plain"
