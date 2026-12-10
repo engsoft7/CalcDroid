@@ -16,7 +16,11 @@ val keystoreProperties = Properties().apply {
 
 android {
     namespace = "io.github.engsoft7.calcdroid"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
 
     defaultConfig {
         applicationId = "io.github.engsoft7.calcdroid"
