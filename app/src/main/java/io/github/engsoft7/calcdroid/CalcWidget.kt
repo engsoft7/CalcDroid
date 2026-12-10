@@ -58,6 +58,7 @@ class CalcWidget : AppWidgetProvider() {
                 expression = p.getString("expression", "") ?: "",
                 lastExpression = p.getString("last", "") ?: "",
                 justEvaluated = p.getBoolean("evaluated", false),
+                exactResult = p.getString("exact", "") ?: "",
             )
         }
 
@@ -66,6 +67,7 @@ class CalcWidget : AppWidgetProvider() {
                 .putString("expression", state.expression)
                 .putString("last", state.lastExpression)
                 .putBoolean("evaluated", state.justEvaluated)
+                .putString("exact", state.exactResult)
                 .apply()
         }
 

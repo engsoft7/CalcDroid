@@ -19,6 +19,9 @@ data class CalcState(
     val plotExpression2: String = "",
     // Valor guardado pelas teclas de memória (M+, M−, MR, MC).
     val memory: Double = 0.0,
+    // Resultado exibido com toda a precisão (ver preciseNumber), usado ao
+    // continuar a conta; vazio quando igual ao visor ou fora de um resultado.
+    val exactResult: String = "",
 )
 
 const val ERROR_TEXT = "Erro"
@@ -36,6 +39,9 @@ private val CONTINUES_RESULT = setOf("+", "-", "*", "/", "^", "%", "!", "x²", "
 // Teclas que precisam de um operando à esquerda.
 private val NEEDS_OPERAND = setOf("*", "/", "^", "%", "!", ")", "x²", "x⁻¹", "mod")
 private val POSTFIX_KEYS = setOf("%", "!", ")", "x²", "x⁻¹", "mod")
+// Teclas que, sobre um resultado negativo, pedem parênteses: (−3)² = 9, e
+// não −3² = −9.
+private val POWER_KEYS = setOf("^", "x²", "x⁻¹", "!")
 // Expoente que ficou pendurado ao apagar um resultado como "1.5E+12".
 private val DANGLING_EXPONENT = Regex("E[+-]?$")
 
@@ -64,8 +70,10 @@ fun CalcState.press(
 /** Valor do que está no visor, ou null se não for uma conta válida. */
 fun CalcState.currentValue(degrees: Boolean = true): Double? {
     if (expression.isEmpty() || expression == ERROR_TEXT) return null
+    // Sobre um resultado, M+ e M− usam o valor completo, não o arredondado.
+    val text = if (justEvaluated && exactResult.isNotEmpty()) exactResult else expression
     return try {
-        ExpressionEvaluator.evaluate(autoCloseParentheses(expression), degrees = degrees)
+        ExpressionEvaluator.evaluate(autoCloseParentheses(text), degrees = degrees)
             .takeIf { it.isFinite() }
     } catch (e: Exception) {
         null
@@ -73,10 +81,10 @@ fun CalcState.currentValue(degrees: Boolean = true): Double? {
 }
 
 private fun CalcState.recallMemory(): CalcState {
-    val text = formatNumber(memory)
+    val text = formatNumber(memory, showTiny = true)
     // Depois de "=" (ou de um erro) a memória começa uma conta nova.
     val base = if (justEvaluated || expression == ERROR_TEXT) {
-        copy(expression = "", lastExpression = "", justEvaluated = false)
+        copy(expression = "", lastExpression = "", justEvaluated = false, exactResult = "")
     } else {
         this
     }
@@ -93,7 +101,7 @@ private fun CalcState.recallMemory(): CalcState {
 private fun CalcState.backspace(): CalcState {
     // Apagar em cima de um resultado passa a editá-lo; a linha "... =" acima
     // deixaria de corresponder ao que se vê.
-    val base = if (justEvaluated) copy(lastExpression = "", justEvaluated = false) else this
+    val base = if (justEvaluated) copy(lastExpression = "", justEvaluated = false, exactResult = "") else this
     if (expression == ERROR_TEXT) return base.copy(expression = "")
     // Funções entram inteiras ("sin("), então saem inteiras.
     val function = WHOLE_TOKENS.firstOrNull { expression.endsWith(it) }
@@ -112,12 +120,14 @@ private fun CalcState.evaluate(graphMode: Boolean, degrees: Boolean, secondPlot:
         return if (secondPlot) copy(expression = closed, plotExpression2 = closed)
         else copy(expression = closed, plotExpression = closed)
     }
-    val result = try {
-        formatNumber(ExpressionEvaluator.evaluate(closed, degrees = degrees))
+    val value = try {
+        ExpressionEvaluator.evaluate(closed, degrees = degrees)
     } catch (e: Exception) {
-        ERROR_TEXT
+        Double.NaN
     }
-    return copy(expression = result, lastExpression = "$closed =", justEvaluated = true)
+    val result = formatNumber(value, showTiny = true)
+    val exact = if (result == ERROR_TEXT) "" else preciseNumber(value).takeIf { it != result } ?: ""
+    return copy(expression = result, lastExpression = "$closed =", justEvaluated = true, exactResult = exact)
 }
 
 private fun CalcState.append(key: String): CalcState {
@@ -126,9 +136,13 @@ private fun CalcState.append(key: String): CalcState {
         state = if (expression == ERROR_TEXT || key !in CONTINUES_RESULT) {
             // Cálculo novo: some também a conta anterior, que só faz sentido
             // em cima do resultado que ela produziu.
-            state.copy(expression = "", lastExpression = "", justEvaluated = false)
+            state.copy(expression = "", lastExpression = "", justEvaluated = false, exactResult = "")
         } else {
-            state.copy(justEvaluated = false)
+            // Continua com o valor completo (1÷3 = ×3 dá 1), e um resultado
+            // negativo vai entre parênteses antes de potência e fatorial.
+            val number = exactResult.ifEmpty { expression }
+            val operand = if (number.startsWith("-") && key in POWER_KEYS) "($number)" else number
+            state.copy(expression = operand, justEvaluated = false, exactResult = "")
         }
     }
     val expr = state.expression
@@ -150,9 +164,12 @@ private fun CalcState.append(key: String): CalcState {
         if (currentNumber.isEmpty()) toAppend = "0."
     }
 
-    // "0" sozinho é substituído pelo dígito, evitando "007".
-    if (expr == "0" && key.length == 1 && key[0].isDigit()) {
-        return state.copy(expression = key)
+    // Um "0" inicial é substituído pelo dígito, evitando "007" e "5+07".
+    if (key.length == 1 && key[0].isDigit() && expr.endsWith("0")) {
+        val before = expr.dropLast(1).lastOrNull()
+        if (before == null || !(before.isDigit() || before == '.' || before == 'E')) {
+            return state.copy(expression = expr.dropLast(1) + key)
+        }
     }
 
     // Pós-fixos e fechamento não fazem sentido sem operando à esquerda.
@@ -214,7 +231,7 @@ fun CalcState.preview(degrees: Boolean = true): String? {
     if (justEvaluated || expression.isEmpty() || expression == ERROR_TEXT) return null
     if (PLAIN_NUMBER.matches(expression)) return null
     val value = currentValue(degrees) ?: return null
-    return formatNumber(value).takeIf { it != ERROR_TEXT }
+    return formatNumber(value, showTiny = true).takeIf { it != ERROR_TEXT }
 }
 
 // ---- Colar ----
@@ -270,7 +287,7 @@ private fun commaOrDotAlone(t: String, sep: Char, decimalSep: Char): String {
 
 /** Cola no visor: depois de um resultado substitui, senão acrescenta. */
 fun CalcState.paste(text: String): CalcState {
-    val base = if (justEvaluated || expression == ERROR_TEXT) copy(expression = "", lastExpression = "", justEvaluated = false) else this
+    val base = if (justEvaluated || expression == ERROR_TEXT) copy(expression = "", lastExpression = "", justEvaluated = false, exactResult = "") else this
     val joined = base.expression + text
     return if (joined.length <= MAX_LENGTH) base.copy(expression = joined) else base
 }
