@@ -163,7 +163,9 @@ internal val KEY_DESCRIPTIONS: Map<String, Int> = mapOf(
 )
 
 private val CalcStateSaver = listSaver<CalcState, Any>(
-    save = { listOf(it.expression, it.lastExpression, it.justEvaluated, it.plotExpression, it.memory, it.plotExpression2) },
+    save = {
+        listOf(it.expression, it.lastExpression, it.justEvaluated, it.plotExpression, it.memory, it.plotExpression2, it.exactResult)
+    },
     restore = {
         CalcState(
             expression = it[0] as String,
@@ -171,7 +173,8 @@ private val CalcStateSaver = listSaver<CalcState, Any>(
             justEvaluated = it[2] as Boolean,
             plotExpression = it[3] as String,
             memory = it[4] as Double,
-            plotExpression2 = it[5] as String
+            plotExpression2 = it[5] as String,
+            exactResult = it.getOrNull(6) as? String ?: ""
         )
     }
 )

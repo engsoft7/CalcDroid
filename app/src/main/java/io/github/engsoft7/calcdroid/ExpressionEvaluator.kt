@@ -75,7 +75,7 @@ object ExpressionEvaluator {
                 pos++
                 val term = parseTerm()
                 // a ± b% vira a ± a·b/100 (term já vem dividido por 100).
-                value += sign * if (lastWasPercent) value * term else term
+                value = addCancelling(value, sign * if (lastWasPercent) value * term else term)
                 lastWasPercent = false
             }
         }
@@ -180,6 +180,36 @@ object ExpressionEvaluator {
         }
 
         private fun toRadians(angle: Double) = if (degrees) Math.toRadians(angle) else angle
+
+        /**
+         * sin, cos e tan sem o resíduo do π binário: em graus, múltiplos de
+         * 90° dão o valor exato (sin 180° = 0, e não 1,2E-16) e tan 90° é
+         * indefinida (Erro, e não 1,6E+16). Em radianos o resíduo perto de
+         * zero é descartado do mesmo jeito.
+         */
+        private fun trig(name: String, arg: Double): Double {
+            if (degrees && arg.isFinite()) {
+                val reduced = arg % 360.0  // exato em ponto flutuante
+                if (reduced % 90.0 == 0.0) {
+                    val quarter = (((reduced / 90.0).toInt()) % 4 + 4) % 4
+                    return when (name) {
+                        "sin" -> doubleArrayOf(0.0, 1.0, 0.0, -1.0)[quarter]
+                        "cos" -> doubleArrayOf(1.0, 0.0, -1.0, 0.0)[quarter]
+                        else -> if (quarter % 2 == 1) Double.NaN else 0.0
+                    }
+                }
+            }
+            val radians = toRadians(arg)
+            if (name == "tan" && abs(cos(radians)) < TRIG_EPSILON && abs(radians) > 1e-6) return Double.NaN
+            val result = when (name) {
+                "sin" -> sin(radians)
+                "cos" -> cos(radians)
+                else -> tan(radians)
+            }
+            // sin π, cos(π/2), tan π: o resultado exato é 0. Só para ângulos
+            // não minúsculos, onde sin x ≈ x também seria minúsculo de verdade.
+            return if (abs(result) < TRIG_EPSILON && abs(radians) > 1e-6) 0.0 else result
+        }
         private fun fromRadians(angle: Double) = if (degrees) Math.toDegrees(angle) else angle
 
         private fun parseFunction(): Double {
@@ -201,9 +231,7 @@ object ExpressionEvaluator {
                     }
                     lastWasPercent = false
                     return when (name) {
-                        "sin" -> sin(toRadians(arg))
-                        "cos" -> cos(toRadians(arg))
-                        "tan" -> tan(toRadians(arg))
+                        "sin", "cos", "tan" -> trig(name, arg)
                         "asin" -> fromRadians(kotlin.math.asin(arg))
                         "acos" -> fromRadians(kotlin.math.acos(arg))
                         "atan" -> fromRadians(kotlin.math.atan(arg))
@@ -217,6 +245,22 @@ object ExpressionEvaluator {
             throw IllegalArgumentException("Símbolo inesperado: ${peek()}")
         }
     }
+}
+
+// Valores de seno/cosseno abaixo disto (com ângulo não minúsculo) são só o
+// erro de arredondamento do π.
+private const val TRIG_EPSILON = 1e-12
+
+/**
+ * a + b, mas zera o resultado quando ele é só o resíduo binário de uma
+ * subtração que deveria dar zero: 0,1 + 0,2 − 0,3 dá 5,5E-17 no Double.
+ * O limite é de poucas unidades na última casa do maior operando, então
+ * diferenças reais (1E+12 + 1 − 1E+12 = 1) ficam intactas.
+ */
+internal fun addCancelling(a: Double, b: Double): Double {
+    val sum = a + b
+    if (sum == 0.0 || !sum.isFinite()) return sum
+    return if (abs(sum) <= 8 * Math.ulp(maxOf(abs(a), abs(b)))) 0.0 else sum
 }
 
 // Completa os parênteses deixados abertos, para "sin(30" valer como "sin(30)".
@@ -241,16 +285,44 @@ fun factorial(n: Double): Double {
 // Converte o resultado para um texto amigável ao display: arredonda para
 // esconder o erro binário do Double (0.1+0.2, tan 45°...), remove o ".0"
 // de valores inteiros e troca NaN/Infinity por "Erro".
-fun formatNumber(value: Double): String {
+//
+// Com [showTiny], números muito pequenos (abaixo de 1E-7) aparecem em notação
+// científica (6.626E-34) em vez de virar 0. Fica desligado nas telas que
+// mostram resultados de outras contas (matrizes, estatística, gráfico), onde
+// um 1E-17 seria só o resíduo de arredondamento de um zero.
+fun formatNumber(value: Double, showTiny: Boolean = false): String {
     if (value.isNaN() || value.isInfinite()) return "Erro"
-    if (abs(value) >= 1e12) {
+    val magnitude = abs(value)
+    if (magnitude >= 1e12 || (showTiny && magnitude != 0.0 && magnitude < SMALLEST_PLAIN)) {
         // 7 algarismos significativos em notação científica, sem zeros
-        // sobrando: 1.234568E+12, 1E+15. O avaliador lê esse formato de
-        // volta, então dá para continuar a conta em cima do resultado.
+        // sobrando: 1.234568E+12, 1E+15, 1E-12. O avaliador lê esse formato
+        // de volta, então dá para continuar a conta em cima do resultado.
         return BigDecimal(value).round(MathContext(7)).stripTrailingZeros().toString()
     }
+    // Primeiro os 15 algarismos que o Double garante, depois no máximo 10
+    // casas decimais. Sem o primeiro passo, 10^11/3 aparecia como
+    // 33333333333.3333320618: as casas finais eram lixo binário.
     return BigDecimal(value)
+        .round(MathContext(15, RoundingMode.HALF_UP))
         .setScale(10, RoundingMode.HALF_UP)
         .stripTrailingZeros()
         .toPlainString()
 }
+
+/**
+ * O resultado com os 15 algarismos que o Double garante, para continuar a
+ * conta sem perder precisão: depois de 1÷3 =, o visor mostra 0,3333333333,
+ * mas ×3 tem que dar 1, e não 0,9999999999.
+ */
+fun preciseNumber(value: Double): String {
+    if (!value.isFinite()) return "Erro"
+    val rounded = BigDecimal(value).round(MathContext(15, RoundingMode.HALF_UP)).stripTrailingZeros()
+    val magnitude = abs(value)
+    // Mesmo critério de notação do visor, para o número continuar legível.
+    return if (magnitude != 0.0 && (magnitude >= 1e12 || magnitude < SMALLEST_PLAIN)) rounded.toString()
+    else rounded.toPlainString()
+}
+
+// Abaixo disto o visor (10 casas decimais) mostraria poucos ou nenhum
+// algarismo significativo.
+private const val SMALLEST_PLAIN = 1e-7
