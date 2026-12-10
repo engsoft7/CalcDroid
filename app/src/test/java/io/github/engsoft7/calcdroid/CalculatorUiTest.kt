@@ -104,8 +104,8 @@ class CalculatorUiTest {
         cm.setPrimaryClip(android.content.ClipData.newPlainText("x", "1,234.5 × 2"))
         rule.onNodeWithText("0").performTouchInput { longClick() }
         rule.onNodeWithText("Paste").performClick()
-        rule.onNodeWithText("1234.5×2").assertIsDisplayed()
-        rule.onNodeWithText("2469").assertIsDisplayed()
+        rule.onNodeWithText("1,234.5×2").assertIsDisplayed()
+        rule.onNodeWithText("2,469").assertIsDisplayed()
     }
 
     @Test
