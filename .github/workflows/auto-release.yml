@@ -69,7 +69,7 @@ jobs:
           TRACK: ${{ vars.PLAY_TRACK || 'internal' }}
         run: |
           # Esta versão foi autorizada explicitamente para produção.
-          if [ "$TAG" = "v1.25" ]; then
+          if [ "$TAG" = "v1.25" ] || [ "$TAG" = "v1.26" ]; then
             TRACK=production
           fi
           gh workflow run release.yml --ref "$GITHUB_REF_NAME" -f tag="$TAG" -f play_track="$TRACK"

@@ -1,2 +1,3 @@
-• Partagez votre historique de calcul avec d’autres applications.
-• Le graphique détecte les racines tangentes et les outils financiers expliquent leurs calculs.
+• Plus précis : les nombres très petits ou très grands et tan 90° donnent maintenant le bon résultat.
+• Continuer un calcul à partir du résultat précédent est plus fiable.
+• Séparateur de milliers à l’écran, pour lire facilement les grands nombres.
