@@ -1,2 +1,3 @@
-• Share your calculation history with other apps.
-• Graphs detect tangent roots, and finance tools explain calculation assumptions.
+• More precise: very small or very large numbers and tan 90° now give the right result.
+• Continuing a calculation from the previous result is more reliable.
+• Thousands separator on the display, so large numbers are easy to read.
